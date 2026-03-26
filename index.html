@@ -341,6 +341,104 @@
     .fade-overlay.visible {
       opacity: 1;
     }
+
+    /* 시트 핸들 — 데스크탑에서 숨김 */
+    .sheet-handle {
+      display: none;
+    }
+
+    /* ── 모바일: 바텀 시트 ── */
+    @media (max-width: 768px) {
+      body {
+        overflow: hidden;
+        height: 100vh;
+      }
+
+      .container {
+        flex-direction: column;
+        position: relative;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* 메뉴바 — 상단 고정 */
+      .menu-bar {
+        width: 100%;
+        height: auto;
+        flex-shrink: 0;
+        padding: 28px 28px 36px;
+        border-right: none;
+        overflow: visible;
+        cursor: default;
+        position: relative;
+        z-index: 1;
+      }
+
+      .project-title {
+        font-size: 28px;
+        margin-bottom: 32px;
+      }
+
+      .center-content {
+        margin-top: 0;
+      }
+
+      .concept-text {
+        font-size: clamp(38px, 10vw, 56px);
+      }
+
+      /* 이미지창 — 절대 위치, 드래그로 올라옴 */
+      .image-window {
+        position: absolute;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        overflow-y: auto;
+        z-index: 10;
+        will-change: transform;
+        transition: transform 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+
+      /* 시트 핸들 */
+      .sheet-handle {
+        display: flex;
+        justify-content: center;
+        padding: 14px 0 10px;
+        position: sticky;
+        top: 0;
+        background: #edecea;
+        z-index: 5;
+        touch-action: none;
+        cursor: ns-resize;
+      }
+
+      .sheet-handle-bar {
+        width: 40px;
+        height: 4px;
+        background: rgba(0,0,0,0.18);
+        border-radius: 2px;
+      }
+
+      .blog-body {
+        padding: 28px 28px 80px;
+      }
+
+      .block-image {
+        width: 100%;
+        margin: 28px 0;
+      }
+
+      .block-caption {
+        width: 100%;
+        padding: 0;
+      }
+
+      .block-video {
+        margin: 28px 0;
+      }
+    }
   </style>
 </head>
 <body>
@@ -371,6 +469,9 @@
 
     <!-- 우측 이미지창 -->
     <main class="image-window" id="imageWindow">
+      <div class="sheet-handle" id="sheetHandle">
+        <div class="sheet-handle-bar"></div>
+      </div>
       <div class="image-feed" id="imageFeed"></div>
       <div class="fade-overlay" id="fadeOverlay"></div>
     </main>
@@ -618,6 +719,92 @@
         switchProject(dy < 0 ? 'next' : 'prev');
       }
     });
+
+    /* ── 모바일 바텀 시트 ── */
+    (function initSheet() {
+      const mq = window.matchMedia('(max-width: 768px)');
+      const sheetHandle = document.getElementById('sheetHandle');
+      let sheetOpen = false;
+      let currentY = 0; // 현재 translateY 값
+
+      function getClosedY() {
+        return menuBar.offsetHeight;
+      }
+
+      function setTranslate(y, animated) {
+        imageWindow.style.transition = animated
+          ? 'transform 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+          : 'none';
+        imageWindow.style.transform = `translateY(${y}px)`;
+        currentY = y;
+      }
+
+      function openSheet() {
+        sheetOpen = true;
+        setTranslate(0, true);
+      }
+
+      function closeSheet() {
+        sheetOpen = false;
+        setTranslate(getClosedY(), true);
+      }
+
+      function setup() {
+        if (!mq.matches) {
+          imageWindow.style.transform = '';
+          imageWindow.style.transition = '';
+          return;
+        }
+        setTranslate(getClosedY(), false);
+      }
+
+      // 메뉴바 드래그 다운 → 시트 올라옴
+      let menuTouchStart = null;
+      menuBar.addEventListener('touchstart', (e) => {
+        if (!mq.matches || sheetOpen) return;
+        menuTouchStart = { y: e.touches[0].clientY, base: currentY };
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!menuTouchStart || !mq.matches) return;
+        const dy = e.touches[0].clientY - menuTouchStart.y;
+        if (dy > 0) { // 아래로 드래그 → 시트 위로
+          const next = Math.max(0, menuTouchStart.base - dy);
+          setTranslate(next, false);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', (e) => {
+        if (!menuTouchStart || !mq.matches) return;
+        const dy = e.changedTouches[0].clientY - menuTouchStart.y;
+        dy > 50 ? openSheet() : closeSheet();
+        menuTouchStart = null;
+      }, { passive: true });
+
+      // 핸들 드래그 → 시트 닫힘
+      let handleTouchStart = null;
+      sheetHandle.addEventListener('touchstart', (e) => {
+        if (!mq.matches) return;
+        handleTouchStart = { y: e.touches[0].clientY, base: currentY };
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!handleTouchStart || !mq.matches) return;
+        const dy = e.touches[0].clientY - handleTouchStart.y;
+        const next = Math.max(0, Math.min(getClosedY(), handleTouchStart.base + dy));
+        setTranslate(next, false);
+      }, { passive: true });
+
+      window.addEventListener('touchend', (e) => {
+        if (!handleTouchStart || !mq.matches) return;
+        const dy = e.changedTouches[0].clientY - handleTouchStart.y;
+        dy > 50 ? closeSheet() : openSheet();
+        handleTouchStart = null;
+      }, { passive: true });
+
+      window.addEventListener('resize', setup);
+      setup();
+    })();
 
     /* ── 초기 렌더 ── */
     renderMenuContent(0);
