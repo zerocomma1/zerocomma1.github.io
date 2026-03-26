@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      background: #e8e6e2;
+      color: #1a1916;
+      user-select: none;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* ── 좌측 메뉴바 ── */
+    .menu-bar {
+      width: 50%;
+      height: 100%;
+      padding: 32px 48px 40px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(0,0,0,0.1);
+      background: #edecea;
+      flex-shrink: 0;
+      overflow: hidden;
+      cursor: ns-resize;
+    }
+
+    /* 상단 네비 */
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 20px;
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+    }
+
+    .brand-label {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: #888;
+    }
+
+    .project-counter {
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: #aaa;
+    }
+
+    /* 프로젝트 제목 (작가명 위치) */
+    .project-title {
+      font-size: 36px;
+      font-weight: 400;
+      line-height: 1.1;
+      color: #1a1916;
+      margin-bottom: auto;
+      padding-top: 4px;
+    }
+
+    /* 중앙 콘텐츠 */
+    .center-content {
+      margin-top: auto;
+      margin-bottom: 0;
+    }
+
+    .center-content.anim-fade-out-up {
+      animation: fadeOutUp 0.28s ease forwards;
+    }
+    .center-content.anim-fade-out-down {
+      animation: fadeOutDown 0.28s ease forwards;
+    }
+    .center-content.anim-fade-in-up {
+      animation: fadeInUp 0.35s ease forwards;
+    }
+    .center-content.anim-fade-in-down {
+      animation: fadeInDown 0.35s ease forwards;
+    }
+
+    @keyframes fadeOutUp   { to { opacity: 0; transform: translateY(-24px); } }
+    @keyframes fadeOutDown { to { opacity: 0; transform: translateY(24px);  } }
+    @keyframes fadeInUp    { from { opacity: 0; transform: translateY(24px);  } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInDown  { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 컨셉 텍스트 (초대형) */
+    .concept-text {
+      font-size: clamp(52px, 6.5vw, 80px);
+      font-weight: 400;
+      line-height: 1.0;
+      letter-spacing: -0.05em;
+      color: #1a1916;
+      margin-bottom: 18px;
+    }
+
+    .concept-text em {
+      font-style: italic;
+      color: #1a1916;
+    }
+
+    /* 슬로건 (이탤릭 서브타이틀) */
+    .slogan {
+      font-size: 18px;
+      font-weight: 400;
+      font-style: italic;
+      color: #555;
+      margin-bottom: 40px;
+      letter-spacing: 0.01em;
+    }
+
+    /* 구분선 */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: rgba(0,0,0,0.15);
+      margin-bottom: 20px;
+    }
+
+    /* 참여자 명단 */
+    .participants {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .participant-row {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .participant-name {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      color: #1a1916;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .participant-role {
+      font-size: 11px;
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      font-weight: 400;
+      color: #888;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* 드래그 진행 게이지 */
+    .drag-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 2px;
+      height: 0%;
+      background: rgba(0,0,0,0.15);
+      transition: height 0.1s ease;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* ── 우측 블로그 피드 ── */
+    .image-window {
+      width: 50%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #edecea;
+      position: relative;
+    }
+
+    .image-window::-webkit-scrollbar { width: 3px; }
+    .image-window::-webkit-scrollbar-track { background: transparent; }
+    .image-window::-webkit-scrollbar-thumb {
+      background: rgba(0,0,0,0.15);
+      border-radius: 2px;
+    }
+
+    /* 블로그 컨테이너 */
+    .image-feed {
+      display: flex;
+      flex-direction: column;
+    }
+
+/* 블로그 본문 영역 */
+    .blog-body {
+      padding: 44px 52px 100px;
+    }
+
+    /* 블로그 헤더 */
+    .blog-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 20px;
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+    }
+
+    .blog-category {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #aaa;
+    }
+
+    .blog-date {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: #aaa;
+    }
+
+    /* 블로그 제목 */
+    .blog-title {
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      font-size: 32px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: #1a1916;
+      margin-bottom: 28px;
+    }
+
+    /* 구분선 */
+    .blog-rule {
+      width: 100%;
+      height: 1px;
+      background: rgba(0,0,0,0.1);
+      margin-bottom: 32px;
+    }
+
+    /* 본문 블록들 */
+    .block-text {
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 1.85;
+      color: #3a3835;
+      margin-bottom: 28px;
+    }
+
+    .block-heading {
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      font-size: 22px;
+      font-weight: 400;
+      color: #1a1916;
+      margin: 44px 0 16px;
+      letter-spacing: -0.01em;
+    }
+
+    /* 유튜브 영상 블록 */
+    .block-video {
+      margin: 36px -52px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      background: #000;
+    }
+
+    .block-video iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* 이미지 블록 — 80% 너비, 흑백 */
+    .block-image {
+      width: 80%;
+      margin: 36px auto;
+    }
+
+    .block-image img {
+      width: 100%;
+      display: block;
+      filter: grayscale(100%);
+    }
+
+    .block-caption {
+      width: 80%;
+      margin: 10px auto 0;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: #aaa;
+    }
+
+    .block-quote {
+      border-left: 2px solid rgba(0,0,0,0.15);
+      padding: 4px 0 4px 24px;
+      margin: 32px 0;
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      font-size: 20px;
+      font-style: italic;
+      line-height: 1.6;
+      color: #555;
+    }
+
+    /* 태그 */
+    .blog-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 52px;
+      padding-top: 28px;
+      border-top: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .blog-tag {
+      font-family: 'Pretendard Variable', Pretendard, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #aaa;
+      border: 1px solid rgba(0,0,0,0.12);
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    /* 프로젝트 전환 페이드 오버레이 */
+    .fade-overlay {
+      position: absolute;
+      inset: 0;
+      background: #edecea;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      z-index: 20;
+    }
+
+    .fade-overlay.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 좌측 메뉴바 -->
+    <aside class="menu-bar" id="menuBar">
+
+      <!-- 상단 네비 -->
+      <div class="top-row">
+        <span class="brand-label" id="projectTitleTop"></span>
+        <span class="project-counter" id="projectCounter"></span>
+      </div>
+
+      <!-- 프로젝트 제목 (작가명 위치) -->
+      <div class="project-title" id="projectTitle"></div>
+
+      <!-- 하단 콘텐츠 블록 -->
+      <div class="center-content" id="centerContent">
+        <p class="concept-text" id="conceptText"></p>
+        <p class="slogan" id="sloganEl"></p>
+        <div class="divider"></div>
+        <div class="participants" id="participantsEl"></div>
+      </div>
+
+      <div class="drag-progress" id="dragProgress"></div>
+    </aside>
+
+    <!-- 우측 이미지창 -->
+    <main class="image-window" id="imageWindow">
+      <div class="image-feed" id="imageFeed"></div>
+      <div class="fade-overlay" id="fadeOverlay"></div>
+    </main>
+
+  </div>
+
+  <script>
+    const projects = [
+      {
+        titleTop: "Portfolio",
+        title: "홍길동",
+        concept: [
+          { text: "Form follows", italic: false },
+          { text: "function, not", italic: false },
+          { text: "the other way.", italic: true },
+        ],
+        slogan: "An Argument for Indeterminism",
+        participants: [
+          { name: "홍길동", role: "Art Direction" },
+          { name: "김민준", role: "Design" },
+          { name: "이서연", role: "Development" },
+          { name: "박지호", role: "Copywriting" },
+        ],
+        blog: {
+          category: "Branding",
+          date: "2026. 03. 15",
+          title: "브랜드 아이덴티티 시스템 구축",
+          tags: ["Branding", "Identity", "Typography"],
+          body: [
+            { type: "text", content: "브랜드가 어떤 말을 하는가보다 어떤 방식으로 말하는가가 더 오래 기억된다. 이 프로젝트는 클라이언트의 철학을 시각 언어로 번역하는 과정이었다. 서체 선택부터 여백의 비율, 색채의 온도까지 — 모든 요소는 메시지를 향해 수렴해야 했다." },
+            { type: "heading", content: "타이포그래피 체계" },
+            { type: "text", content: "세리프와 산세리프의 대비를 중심으로 위계를 구성했다. 헤드라인에는 EB Garamond를, 본문과 레이블에는 Helvetica Neue를 사용해 클래식한 권위와 현대적 명료함이 공존하는 시스템을 만들었다." },
+            { type: "image", src: "https://picsum.photos/seed/p1b/900/600", caption: "타이포그래피 시스템 초안, 2026" },
+            { type: "quote", content: "형태는 기능을 따른다. 그러나 아름다움은 그 뒤를 따른다." },
+            { type: "text", content: "컬러 팔레트는 오프화이트와 딥 차콜을 주조로, 포인트 컬러 없이도 충분한 표현이 가능하도록 설계했다. 단색 체계 안에서 빛과 질감이 역할을 대신한다." },
+            { type: "heading", content: "적용 결과" },
+            { type: "text", content: "아이덴티티 시스템은 명함, 봉투, 브로슈어, 디지털 플랫폼에 일관되게 적용되었다. 브랜드가 어떤 매체에서 마주쳐도 동일한 온도와 태도로 느껴지는 것이 최종 목표였다." },
+            { type: "image", src: "https://picsum.photos/seed/p1c/900/600", caption: "브랜드 적용 사례 — 인쇄물, 2026" },
+          ],
+        },
+      },
+      {
+        titleTop: "Portfolio",
+        title: "김민준",
+        concept: [
+          { text: "Less is more,", italic: false },
+          { text: "but only when", italic: false },
+          { text: "more is less.", italic: true },
+        ],
+        slogan: "Minimal. Intentional.",
+        participants: [
+          { name: "홍길동", role: "Creative Director" },
+          { name: "최유진", role: "Brand Design" },
+          { name: "이서연", role: "Development" },
+        ],
+        blog: {
+          category: "Editorial",
+          date: "2026. 02. 20",
+          title: "공간과 여백의 언어",
+          tags: ["Spatial", "Minimal", "Grid"],
+          body: [
+            { type: "text", content: "여백은 비어있음이 아니다. 여백은 숨을 쉬는 공간이며, 나머지 요소들이 존재할 수 있게 해주는 토대다. 이 프로젝트는 '덜어냄'을 통해 더 강한 존재감을 만드는 방법을 탐구했다." },
+            { type: "heading", content: "그리드의 해방" },
+            { type: "text", content: "12컬럼 그리드를 기반으로 하되, 의도적으로 규칙을 깨는 순간을 설계했다. 구조가 있어야 파격이 의미를 갖는다. 벗어남 자체가 목적이 아니라, 강조가 목적이다." },
+            { type: "image", src: "https://picsum.photos/seed/p2b/900/600", caption: "그리드 시스템 시각화, 2026" },
+            { type: "quote", content: "단순함은 복잡함을 제거한 결과가 아니라, 복잡함을 이해한 결과다." },
+            { type: "text", content: "모노크롬 팔레트를 선택한 것은 색이 감추는 것들을 드러내기 위해서였다. 형태와 질감, 그리고 관계만이 남는 자리에서 디자인의 본질에 가장 가까워졌다." },
+            { type: "image", src: "https://picsum.photos/seed/p2c/900/600", caption: "최종 레이아웃 — 프린트 버전, 2026" },
+          ],
+        },
+      },
+      {
+        titleTop: "Portfolio",
+        title: "이서연",
+        concept: [
+          { text: "Good design", italic: false },
+          { text: "is invisible.", italic: false },
+          { text: "Great design is felt.", italic: true },
+        ],
+        slogan: "Feel Over Function",
+        participants: [
+          { name: "김민준", role: "Art Direction" },
+          { name: "박지호", role: "Brand Strategy" },
+          { name: "최유진", role: "Visual Design" },
+          { name: "이서연", role: "Development" },
+        ],
+        blog: {
+          category: "Interaction",
+          date: "2026. 01. 08",
+          title: "보이지 않는 디자인의 감각",
+          tags: ["UX", "Interaction", "Motion"],
+          body: [
+            { type: "video", videoId: "YOUR_YOUTUBE_VIDEO_ID", caption: "" },
+          ],
+        },
+      },
+    ];
+
+    let currentProject = 0;
+    let isSwitching = false;
+
+    const menuBar        = document.getElementById('menuBar');
+    const projectTitleTop= document.getElementById('projectTitleTop');
+    const projectTitle   = document.getElementById('projectTitle');
+    const projectCounter = document.getElementById('projectCounter');
+    const centerContent  = document.getElementById('centerContent');
+    const conceptText    = document.getElementById('conceptText');
+    const sloganEl       = document.getElementById('sloganEl');
+    const participantsEl = document.getElementById('participantsEl');
+    const imageFeed      = document.getElementById('imageFeed');
+    const fadeOverlay    = document.getElementById('fadeOverlay');
+    const imageWindow    = document.getElementById('imageWindow');
+    const dragProgress   = document.getElementById('dragProgress');
+
+    /* ── 메뉴 콘텐츠 렌더 ── */
+    function renderMenuContent(index) {
+      const p = projects[index];
+      projectTitleTop.textContent = p.titleTop;
+      projectTitle.textContent = p.title;
+      projectCounter.textContent =
+        `${String(index + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`;
+      conceptText.innerHTML = p.concept
+        .map(line => line.italic ? `<em>${line.text}</em>` : line.text)
+        .join('<br />');
+      sloganEl.textContent = p.slogan;
+      participantsEl.innerHTML = p.participants
+        .map(part => `
+          <div class="participant-row">
+            <span class="participant-name">${part.name}</span>
+            <span class="participant-role">${part.role}</span>
+          </div>`)
+        .join('');
+    }
+
+    /* ── 블로그 렌더 ── */
+    function buildFeed(index) {
+      const { blog } = projects[index];
+
+      const bodyHTML = blog.body.map(block => {
+        if (block.type === 'text')
+          return `<p class="block-text">${block.content}</p>`;
+        if (block.type === 'heading')
+          return `<h3 class="block-heading">${block.content}</h3>`;
+        if (block.type === 'quote')
+          return `<blockquote class="block-quote">${block.content}</blockquote>`;
+        if (block.type === 'image')
+          return `
+            <div class="block-image">
+              <img src="${block.src}" alt="" draggable="false" />
+            </div>
+            ${block.caption ? `<p class="block-caption">${block.caption}</p>` : ''}`;
+        if (block.type === 'video')
+          return `
+            <div class="block-video">
+              <iframe
+                src="https://www.youtube.com/embed/${block.videoId}?autoplay=1&mute=1&loop=1&playlist=${block.videoId}&rel=0&modestbranding=1"
+                allow="autoplay; encrypted-media; fullscreen"
+                allowfullscreen>
+              </iframe>
+            </div>`;
+        return '';
+      }).join('');
+
+      imageFeed.innerHTML = `
+        <div class="blog-body">
+          <div class="blog-meta">
+            <span class="blog-category">${blog.category}</span>
+            <span class="blog-date">${blog.date}</span>
+          </div>
+          <h1 class="blog-title">${blog.title}</h1>
+          <div class="blog-rule"></div>
+          ${bodyHTML}
+          <div class="blog-tags">
+            ${blog.tags.map(t => `<span class="blog-tag">${t}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      imageWindow.scrollTop = 0;
+    }
+
+    /* ── 프로젝트 전환 ── */
+    function switchProject(direction) {
+      if (isSwitching) return;
+      isSwitching = true;
+
+      const outAnim = direction === 'next' ? 'anim-fade-out-up' : 'anim-fade-out-down';
+      const inAnim  = direction === 'next' ? 'anim-fade-in-up'  : 'anim-fade-in-down';
+
+      centerContent.classList.add(outAnim);
+      fadeOverlay.classList.add('visible');
+
+      const next = direction === 'next'
+        ? (currentProject + 1) % projects.length
+        : (currentProject - 1 + projects.length) % projects.length;
+
+      setTimeout(() => {
+        currentProject = next;
+        centerContent.classList.remove(outAnim);
+        renderMenuContent(currentProject);
+        centerContent.classList.add(inAnim);
+        buildFeed(currentProject);
+        fadeOverlay.classList.remove('visible');
+
+        setTimeout(() => {
+          centerContent.classList.remove(inAnim);
+          isSwitching = false;
+        }, 380);
+      }, 280);
+    }
+
+    /* ── 휠: 첫 이벤트만 처리, 멈출 때까지 잠금 ── */
+    let wheelLocked = false;
+    let wheelStopTimer = null;
+
+    menuBar.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      clearTimeout(wheelStopTimer);
+      wheelStopTimer = setTimeout(() => { wheelLocked = false; }, 200);
+      if (wheelLocked || isSwitching || menuDrag) return;
+      wheelLocked = true;
+      switchProject(e.deltaY > 0 ? 'next' : 'prev');
+    }, { passive: false });
+
+    /* ── 수직 드래그 ── */
+    let menuDrag = null;
+    const MENU_THRESHOLD = 70;
+
+    menuBar.addEventListener('mousedown', (e) => {
+      menuDrag = { y: e.clientY };
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!menuDrag) return;
+      const dy = e.clientY - menuDrag.y;
+      const pct = Math.min(Math.abs(dy) / MENU_THRESHOLD * 100, 100);
+      dragProgress.style.height = pct + '%';
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!menuDrag) return;
+      const dy = e.clientY - menuDrag.y;
+      dragProgress.style.height = '0%';
+      menuDrag = null;
+      if (Math.abs(dy) >= MENU_THRESHOLD && !isSwitching) {
+        switchProject(dy < 0 ? 'next' : 'prev');
+      }
+    });
+
+    /* ── 초기 렌더 ── */
+    renderMenuContent(0);
+    buildFeed(0);
+  </script>
+</body>
+</html>
